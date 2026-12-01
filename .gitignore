@@ -1,0 +1,10 @@
+.booktalk/
+booktalk-sessions/
+generated_images/
+__pycache__/
+node_modules/
+.env
+.env.*
+*.epub
+*.wav
+*.zip
