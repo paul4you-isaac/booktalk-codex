@@ -1,6 +1,6 @@
 # 북토크 · Codex 로컬 플러그인
 
-인터넷 서점 링크로 책을 확인하고 별도 브라우저에서 한국어 음성 북토크를 진행합니다. 진행자는 제목과 저자, 결말을 뺀 소설의 중심 갈등이나 비소설의 주요 내용을 먼저 읽습니다. 북토크를 마치면 사용자의 첫인상과 말투를 반영한 페이스북용 서평과 양쪽 음성이 담긴 녹음을 저장합니다. Codex 대화에서 첨부 EPUB의 근거 구절을 찾고, 완성한 서평을 수채화 카드뉴스로 만들 수도 있습니다.
+인터넷 서점 링크로 책을 확인하고 별도 브라우저에서 한국어 음성 북토크를 진행합니다. 진행자는 제목과 저자, 결말을 뺀 소설의 중심 갈등이나 비소설의 주요 내용을 먼저 읽습니다. 북토크를 마치면 사용자의 첫인상과 말투를 반영한 페이스북용 서평과 양쪽 음성이 담긴 녹음을 저장합니다. Codex 대화에서 첨부 EPUB의 근거 구절을 찾고, 완성한 서평을 수채화 카드뉴스나 한국어 낭독 MP3로 만들 수도 있습니다.
 
 ## 설치
 
@@ -67,6 +67,23 @@ python3 plugins/booktalk/app/epub_reference.py "/경로/책.epub" --find "기억
 node plugins/booktalk/app/render_cards.mjs --plan "/경로/plan.json" --out "/경로/카드"
 ```
 
+## 서평 낭독 MP3
+
+Codex 대화에서 `@booktalk`을 선택하고 “이 원고를 제목부터 끝까지 소리 내어 읽어 주세요”라고 요청합니다. `review-narration` 스킬은 UTF-8 Markdown 또는 텍스트의 순서와 문단을 유지하며 한국어 합성 음성으로 MP3를 만듭니다. 별도 음성 북토크 화면과 독립적으로 작동하며, 설치를 마치면 낭독 자체는 오프라인에서 실행됩니다.
+
+Python 3.10 이상, MP3 인코딩이 가능한 FFmpeg, Piper와 한국어 모델이 필요합니다. 모델의 `.onnx`와 `.onnx.json` 파일은 같은 폴더에 둡니다. 시험에 사용한 모델은 Piper KSS 한국어 음성입니다. [모델 파일과 설정](https://huggingface.co/rhasspy/piper-voices/tree/main/ko/ko_KR/kss/medium)
+
+```sh
+python3 -m venv .venv
+. .venv/bin/activate
+python -m pip install 'piper-tts>=1.4,<2'
+python plugins/booktalk/app/narrate_review.py "/경로/서평.md" \
+  --model "/경로/ko_KR-kss-medium.onnx" \
+  --out "review-narration/서평.mp3"
+```
+
+모델 경로를 `BOOKTALK_PIPER_MODEL`에 설정하면 `--model`을 생략할 수 있습니다. 낭독 속도는 `--speed`로 조절하며 1이 모델 기본 속도입니다. 원고와 생성된 MP3는 로컬에 저장됩니다.
+
 ## 저장과 서비스
 
 세션마다 작업 폴더의 `booktalk-sessions/<세션 ID>/`에 책 정보와 출처인 `session.json`, 녹음 `booktalk.wav`, 서평 `review.md`를 저장합니다. 진행 중에는 음성 구간을 같은 폴더에 임시로 저장합니다. 대화 텍스트는 화면의 세션 메모리와 OpenAI 처리 요청에 사용합니다. 서평 복사나 녹음 재생에 필요한 로컬 서비스 주소에는 접속 키가 있으며, 해당 컴퓨터에서 개인용으로 사용합니다.
@@ -76,6 +93,7 @@ node plugins/booktalk/app/render_cards.mjs --plan "/경로/plan.json" --out "/�
 ```sh
 node plugins/booktalk/app/cli.mjs stop --workspace "$PWD"
 npm --prefix plugins/booktalk test
+python3 -m unittest discover -s plugins/booktalk/test -p '*_test.py'
 ```
 
 공식 참고 문서는 [Codex 플러그인 패키징](https://developers.openai.com/plugins/build/plugins), [Responses 웹 검색](https://developers.openai.com/api/docs/guides/tools-web-search), [Realtime 대화](https://developers.openai.com/api/docs/guides/realtime-conversations), [음성 전사](https://developers.openai.com/api/reference/resources/audio)입니다.

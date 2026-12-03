@@ -1,10 +1,14 @@
 .booktalk/
 booktalk-sessions/
 generated_images/
+/review-narration/
 __pycache__/
 node_modules/
 .env
 .env.*
 *.epub
 *.wav
+*.mp3
+*.onnx
+*.onnx.json
 *.zip

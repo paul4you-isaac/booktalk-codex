@@ -1,6 +1,6 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "booktalk",
-  "version": "0.2.0",
-  "description": "한국어 음성 북토크, EPUB 원문 확인, 페이스북용 서평과 카드뉴스를 지원합니다."
+  "version": "0.3.0",
+  "description": "한국어 음성 북토크, EPUB 원문 확인, 서평 낭독 MP3와 카드뉴스를 지원합니다."
 }
